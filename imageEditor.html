@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Photo Editor - CS-4032 Assignment 01</title>
+    <link rel="stylesheet" href="./photoEditor.css"/>
+</head>
+<body>
+  
+    <header class="header">
+        <h1>📷 Photo Editor</h1>
+        <h5>Roll No: 21i-2529 (Odd) | Step:3</h5>
+    </header>
+
+    <div class="container">
+        <div class="main-wrapper">
+            <!-- LEFT PANEL -->
+            <div class="left-panel">
+                <!-- Canvas Section -->
+                <section class="canvas-section">
+                    <div class="canvas-container">
+                        <canvas id="imageCanvas"></canvas>
+                        <div class="no-image" id="noImageText">
+                            <span class="no-image-icon">🖼️</span>
+                            <p>No image selected</p>
+                            <p style="font-size: 0.85rem; margin-top: 10px; color: #666;">
+                                Click "Choose Image" to start editing
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Button Controls -->
+                    <div class="button-controls">
+                        <button class="btn btn-primary" onclick="document.getElementById('imageInput').click()">
+                            📁 Choose Image
+                        </button>
+                        <input type="file" id="imageInput" accept="image/*" onchange="loadImage(event)">
+                        
+                        <button class="btn btn-success" id="saveBtn" onclick="saveImage()" disabled>
+                            💾 Save Image
+                        </button>
+                        
+                        <button class="btn btn-danger" id="resetBtn" onclick="resetFilters()" disabled>
+                            🔄 Reset Filter
+                        </button>
+                    </div>
+
+                    <!-- Undo/Redo Controls -->
+                    <div class="button-controls" style="border-top: none; padding-top: 0;">
+                        <button class="btn btn-secondary btn-undo" id="undoBtn" onclick="undo()" disabled>
+                            ↩️ Undo
+                        </button>
+                        <button class="btn btn-secondary btn-redo" id="redoBtn" onclick="redo()" disabled>
+                            ↪️ Redo
+                        </button>
+                    </div>
+                </section>
+            </div>
+
+            <!-- RIGHT PANEL -->
+            <div class="right-panel">
+                <!-- Filter Panel -->
+                <div class="filter-panel">
+                    <h3>🎨 Filters</h3>
+
+                    <!-- 1. Brightness -->
+                    <div class="filter-control">
+                        <label>1. Brightness</label>
+                        <div class="slider-container">
+                            <input type="range" class="slider" id="brightnessSlider" 
+                                   min="0" max="200" value="100" step="3" 
+                                   oninput="applyFilter('brightness', this.value)">
+                            <span class="slider-value" id="brightnessValue">100</span>
+                        </div>
+                    </div>
+
+                    <!-- 2. Saturation -->
+                    <div class="filter-control">
+                        <label>2. Saturation</label>
+                        <div class="slider-container">
+                            <input type="range" class="slider" id="saturationSlider" 
+                                   min="0" max="200" value="100" step="3"
+                                   oninput="applyFilter('saturation', this.value)">
+                            <span class="slider-value" id="saturationValue">100</span>
+                        </div>
+                    </div>
+
+                    <!-- 3. Inversion -->
+                    <div class="filter-control">
+                        <label>3. Inversion</label>
+                        <div class="slider-container">
+                            <input type="range" class="slider" id="inversionSlider" 
+                                   min="0" max="100" value="0" step="3"
+                                   oninput="applyFilter('inversion', this.value)">
+                            <span class="slider-value" id="inversionValue">0</span>
+                        </div>
+                    </div>
+
+                    <!-- 4. Grayscale -->
+                    <div class="filter-control">
+                        <label>4. Grayscale</label>
+                        <div class="slider-container">
+                            <input type="range" class="slider" id="grayscaleSlider" 
+                                   min="0" max="100" value="0" step="3"
+                                   oninput="applyFilter('grayscale', this.value)">
+                            <span class="slider-value" id="grayscaleValue">0</span>
+                        </div>
+                    </div>
+
+                    <!-- 5. Rotate and Flip -->
+                    <div class="filter-control">
+                        <label>5. Rotate & Flip</label>
+                        <div class="rotate-flip-controls">
+                            <button class="rotate-flip-btn" onclick="rotateFlip('left')" title="Rotate Left">↺</button>
+                            <button class="rotate-flip-btn" onclick="rotateFlip('right')" title="Rotate Right">↻</button>
+                            <button class="rotate-flip-btn" onclick="rotateFlip('horizontal')" title="Flip Horizontal">↔</button>
+                            <button class="rotate-flip-btn" onclick="rotateFlip('vertical')" title="Flip Vertical">↕</button>
+                        </div>
+                    </div>
+
+                    <!-- 6. Rotate (with bar) -->
+                    <div class="filter-control">
+                        <label>6. Rotate (Degrees)</label>
+                        <div class="slider-container">
+                            <input type="range" class="slider" id="rotateSlider" 
+                                   min="0" max="360" value="0" step="3"
+                                   oninput="applyFilter('rotate', this.value)">
+                            <span class="slider-value" id="rotateValue">0°</span>
+                        </div>
+                    </div>
+
+                    <!-- 7. Sepia -->
+                    <div class="filter-control">
+                        <label>7. Sepia</label>
+                        <div class="slider-container">
+                            <input type="range" class="slider" id="sepiaSlider" 
+                                   min="0" max="100" value="0" step="3"
+                                   oninput="applyFilter('sepia', this.value)">
+                            <span class="slider-value" id="sepiaValue">0</span>
+                        </div>
+                    </div>
+
+                    <!-- 8. Blur -->
+                    <div class="filter-control">
+                        <label>8. Blur</label>
+                        <div class="slider-container">
+                            <input type="range" class="slider" id="blurSlider" 
+                                   min="0" max="20" value="0" step="1"
+                                   oninput="applyFilter('blur', this.value)">
+                            <span class="slider-value" id="blurValue">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- History Panel -->
+                <div class="history-panel">
+                    <h3>📜 History</h3>
+                    <ul class="history-list" id="historyList">
+                        <li class="empty-history">No history yet</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast"></div>
+
+    <script src="photoEditor.js" defer></script>
+</body>
+</html>
+
+
+
+
